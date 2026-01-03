@@ -13,7 +13,6 @@ import {
   Sheet,
   Plane2,
   LockIcon,
-  Clock,
 } from '@/components/icons/icons';
 import { MessageSquareIcon } from 'lucide-react';
 import { m } from '@/paraglide/messages';
@@ -81,13 +80,6 @@ export const navigationConfig: Record<string, NavConfig> = {
             url: '/mail/archive',
             icon: Archive,
             shortcut: 'g + a',
-          },
-          {
-            id: 'snoozed',
-            title: m['navigation.sidebar.snoozed'](),
-            url: '/mail/snoozed',
-            icon: Clock,
-            shortcut: 'g + z',
           },
           {
             id: 'spam',

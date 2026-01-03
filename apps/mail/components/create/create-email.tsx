@@ -16,7 +16,6 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Attachment } from '@/types';
 import { useQueryState } from 'nuqs';
 import { X } from '../icons/icons';
-import posthog from 'posthog-js';
 import { toast } from 'sonner';
 import './prosemirror.css';
 
@@ -91,16 +90,14 @@ export function CreateEmail({
   }) => {
     const fromEmail = data.fromEmail || aliases?.[0]?.email || userEmail;
 
-    const zeroSignature = settings?.settings.zeroSignature
-      ? '<p style="color: #666; font-size: 12px;">Sent via <a href="https://0.email/" style="color: #0066cc; text-decoration: none;">Zero</a></p>'
-      : '';
+    const emailSignature = '';
 
     const result = await sendEmail({
       to: data.to.map((email) => ({ email, name: email.split('@')[0] || email })),
       cc: data.cc?.map((email) => ({ email, name: email.split('@')[0] || email })),
       bcc: data.bcc?.map((email) => ({ email, name: email.split('@')[0] || email })),
       subject: data.subject,
-      message: data.message + zeroSignature,
+      message: data.message + emailSignature,
       attachments: await serializeFiles(data.attachments),
       fromEmail: userName.trim() ? `${userName.replace(/[<>]/g, '')} <${fromEmail}>` : fromEmail,
       draftId: draftId ?? undefined,
@@ -109,17 +106,6 @@ export function CreateEmail({
 
     setDraftId(null);
     clearUndoData();
-
-    // Track different email sending scenarios
-    if (data.cc && data.cc.length > 0 && data.bcc && data.bcc.length > 0) {
-      posthog.capture('Create Email Sent with CC and BCC');
-    } else if (data.cc && data.cc.length > 0) {
-      posthog.capture('Create Email Sent with CC');
-    } else if (data.bcc && data.bcc.length > 0) {
-      posthog.capture('Create Email Sent with BCC');
-    } else {
-      posthog.capture('Create Email Sent');
-    }
 
     handleUndoSend(result, settings, {
       to: data.to,
